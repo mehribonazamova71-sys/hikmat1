@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
@@ -523,4 +524,88 @@ footer small {
     color: var(--muted);
     line-height: 1.5;
     margin-bottom: 15px;
+}
+
+/* O‘YIN */
+
+.game-section {
+    margin-top: 65px;
+}
+
+.game-box {
+    max-width: 800px;
+    margin: auto;
+    padding: 40px;
+    text-align: center;
+    background: white;
+    border: 1px solid #dce9d9;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(35, 75, 48, 0.06);
+}
+
+.game-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--dark);
+    margin: 15px 0 10px;
+}
+
+.game-score {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.game-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--dark);
+    margin-bottom: 25px;
+}
+
+.game-options {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.game-option {
+    padding: 15px 20px;
+    border: 1px solid #dce6dc;
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.game-option:hover:not(:disabled) {
+    border-color: #789c73;
+    background: var(--light);
+}
+
+.game-option:disabled {
+    cursor: default;
+}
+
+.game-option.correct {
+    background: #e3f3e1;
+    border-color: #4f9a5a;
+    color: #1f5a2b;
+}
+
+.game-option.wrong {
+    background: #fde8e8;
+    border-color: #c45d64;
+    color: #8f2d34;
+}
+
+.game-feedback {
+    min-height: 24px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: var(--dark);
 }
