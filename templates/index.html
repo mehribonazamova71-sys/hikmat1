@@ -15,6 +15,7 @@
         <a href="#bosh">Bosh sahifa</a>
         <a href="#maqollar">Maqollar</a>
         <a href="#hikmat-ai">HIKMAT AI</a>
+        <a href="#oyin">O‘yin</a>
         <a href="#sevimlilar">Sevimlilar</a>
     </nav>
 </header>
@@ -130,6 +131,23 @@
             </button>
 
             <div id="aiAnswer" class="ai-answer" hidden></div>
+        </div>
+    </section>
+
+    <!-- O‘YIN -->
+    <section class="game-section" id="oyin">
+        <div class="game-box">
+            <span class="small-title">O‘YIN</span>
+            <h2>Maqolni davom ettiring</h2>
+            <p id="gameScore" class="game-score">To‘g‘ri javoblar: 0 / 0</p>
+
+            <p id="gameQuestion" class="game-question"></p>
+            <div id="gameOptions" class="game-options"></div>
+            <p id="gameFeedback" class="game-feedback"></p>
+
+            <button id="gameNext" class="main-button" hidden>
+                Keyingi savol →
+            </button>
         </div>
     </section>
 
@@ -314,6 +332,108 @@
         button.disabled = false;
         button.textContent = "AI dan so‘rash →";
     }
+
+    // O‘YIN: MAQOLNI DAVOM ETTIRING
+    const gameQuestion = document.getElementById("gameQuestion");
+    const gameOptions = document.getElementById("gameOptions");
+    const gameFeedback = document.getElementById("gameFeedback");
+    const gameScoreText = document.getElementById("gameScore");
+    const gameNext = document.getElementById("gameNext");
+
+    let gameScore = 0;
+    let gameTotal = 0;
+
+    function shuffle(list) {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    // Maqolni ikki qismga bo‘lish: avval vergul, keyin tire, keyin o‘rtasidan
+    function splitProverb(text) {
+        let index = text.indexOf(",");
+        if (index === -1) index = text.indexOf("—");
+
+        if (index > 0 && index < text.length - 2) {
+            return {
+                start: text.slice(0, index + 1).trim(),
+                end: text.slice(index + 1).trim()
+            };
+        }
+
+        const words = text.split(" ");
+        if (words.length < 3) return null;
+
+        const half = Math.ceil(words.length / 2);
+        return {
+            start: words.slice(0, half).join(" "),
+            end: words.slice(half).join(" ")
+        };
+    }
+
+    const gamePool = cards
+        .map(card => card.querySelector(".quote-text").textContent.trim())
+        .map(splitProverb)
+        .filter(Boolean);
+
+    function newQuestion() {
+        if (gamePool.length < 4) {
+            gameQuestion.textContent =
+                "O‘yin uchun kamida 4 ta maqol kerak.";
+            return;
+        }
+
+        const item = gamePool[Math.floor(Math.random() * gamePool.length)];
+
+        const wrong = shuffle(
+            gamePool.filter(p => p.end !== item.end)
+        ).slice(0, 3).map(p => p.end);
+
+        const options = shuffle([item.end, ...wrong]);
+
+        gameQuestion.textContent = item.start + " …";
+        gameOptions.innerHTML = "";
+        gameFeedback.textContent = "";
+        gameNext.hidden = true;
+
+        options.forEach(option => {
+            const button = document.createElement("button");
+            button.className = "game-option";
+            button.textContent = option;
+
+            button.addEventListener("click", () => {
+                gameTotal++;
+
+                const buttons = gameOptions.querySelectorAll("button");
+                buttons.forEach(b => {
+                    b.disabled = true;
+                    if (b.textContent === item.end) {
+                        b.classList.add("correct");
+                    }
+                });
+
+                if (option === item.end) {
+                    gameScore++;
+                    gameFeedback.textContent = "Barakalla! To‘g‘ri javob ✓";
+                } else {
+                    button.classList.add("wrong");
+                    gameFeedback.textContent = "Afsus, noto‘g‘ri. To‘g‘ri javob belgilandi.";
+                }
+
+                gameScoreText.textContent =
+                    "To‘g‘ri javoblar: " + gameScore + " / " + gameTotal;
+                gameNext.hidden = false;
+            });
+
+            gameOptions.appendChild(button);
+        });
+    }
+
+    gameNext.addEventListener("click", newQuestion);
+    newQuestion();
 
     updateFavorites();
 </script>
