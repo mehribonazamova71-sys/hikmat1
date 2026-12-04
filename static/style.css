@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
@@ -490,6 +489,38 @@ footer small {
         font-size: 29px;
     }
 }
+
+/* YANGI: kartochka tugmalari va izoh */
+
 [hidden] {
     display: none !important;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.ai-btn,
+.share-btn {
+    background: transparent;
+    border: none;
+    color: #78977b;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    text-decoration: none;
+}
+
+.ai-btn:hover,
+.share-btn:hover {
+    color: var(--dark);
+}
+
+.izoh {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 15px;
 }
