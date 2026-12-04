@@ -490,3 +490,6 @@ footer small {
         font-size: 29px;
     }
 }
+[hidden] {
+    display: none !important;
+}
