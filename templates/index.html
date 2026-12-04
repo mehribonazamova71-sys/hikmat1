@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIKMAT — Donolik olami</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">HIKMAT<span>.</span></div>
+    <nav>
+        <a href="#bosh">Bosh sahifa</a>
+        <a href="#maqollar">Maqollar</a>
+        <a href="#hikmat-ai">HIKMAT AI</a>
+        <a href="#sevimlilar">Sevimlilar</a>
+    </nav>
+</header>
+
+<section class="hero" id="bosh">
+    <div class="hero-content">
+        <span class="small-title">DONOLIK VA HIKMAT MANBAI</span>
+        <h1>Har bir maqolda<br><span>bir olam hikmat bor.</span></h1>
+        <p>O‘zbek xalq maqollari va aforizmlari orqali hayot donishmandligini kashf eting.</p>
+        <a href="#maqollar" class="main-button">Maqollarni ko‘rish →</a>
+    </div>
+    <div class="hero-symbol">❝</div>
+</section>
+
+<main>
+
+    <!-- QIDIRUV VA MAVZULAR -->
+    <section class="search-section" id="maqollar">
+        <h2>Hikmatlar olamiga xush kelibsiz</h2>
+        <p>O‘zingiz izlayotgan maqolni toping</p>
+
+        <input type="text" id="searchInput"
+               placeholder="Maqol yoki kalit so‘z qidiring...">
+
+        <div class="categories">
+            <button class="category active" data-category="Barchasi">Barchasi</button>
+            <button class="category" data-category="Ilm">Ilm</button>
+            <button class="category" data-category="Mehnat">Mehnat</button>
+            <button class="category" data-category="Do‘stlik">Do‘stlik</button>
+            <button class="category" data-category="Odob">Odob</button>
+            <button class="category" data-category="Vaqt">Vaqt</button>
+            <button class="category" data-category="Yaxshilik">Yaxshilik</button>
+            <button class="category" data-category="Aql">Aql</button>
+        </div>
+    </section>
+
+    <!-- BUGUNGI HIKMAT -->
+    <section class="daily">
+        <div>
+            <span class="small-title">BUGUNGI HIKMAT</span>
+            {% if maqol %}
+                <h2 id="dailyQuote">{{ maqol.matn }}</h2>
+                <p>{{ maqol.mavzu }}</p>
+            {% else %}
+                <h2>Hozircha maqol mavjud emas.</h2>
+            {% endif %}
+        </div>
+        <a href="/" class="main-button">Yangi maqol ↻</a>
+    </section>
+
+    <!-- BARCHA MAQOLLAR -->
+    <section class="all-section">
+        <div class="section-heading">
+            <div>
+                <h2>Barcha maqollar</h2>
+                <p>Donolik xazinasidan tanlangan hikmatlar</p>
+            </div>
+            <span id="resultCount">{{ maqollar|length }} ta maqol</span>
+        </div>
+
+        <div class="quote-grid" id="quoteGrid">
+            {% for item in maqollar %}
+            <article class="quote-card"
+                     data-text="{{ item.matn|lower }}"
+                     data-category="{{ item.mavzu|lower }}">
+
+                <div class="card-top">
+                    <span class="quote-icon">❝</span>
+                    <button class="favorite-btn"
+                            data-id="{{ item.id }}"
+                            aria-label="Sevimlilarga qo‘shish">♡</button>
+                </div>
+
+                <p class="quote-text">{{ item.matn }}</p>
+
+                <div class="card-bottom">
+                    <span class="tag">{{ item.mavzu }}</span>
+                    <button class="copy-btn"
+                            data-text="{{ item.matn }}">Nusxalash</button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <p id="emptyMessage" hidden>Mos maqol topilmadi.</p>
+    </section>
+
+    <!-- HIKMAT AI -->
+    <section class="ai-section" id="hikmat-ai">
+        <div class="ai-box">
+            <span class="small-title">SUN’IY INTELLEKT YORDAMCHISI</span>
+            <h2>HIKMAT AI ✨</h2>
+            <p>
+                Maqollarning ma’nosini tushuning, hayotiy misollar oling
+                va savollaringizga javob toping.
+            </p>
+
+            <textarea
+                id="aiQuestion"
+                placeholder="Masalan: «Bilim — kuch» maqolining ma’nosi nima?"
+                rows="4"></textarea>
+
+            <button id="aiButton" class="main-button" onclick="askAI()">
+                AI dan so‘rash →
+            </button>
+
+            <div id="aiAnswer" class="ai-answer" hidden></div>
+        </div>
+    </section>
+
+    <!-- SEVIMLILAR -->
+    <section class="favorites-section" id="sevimlilar">
+        <h2>♡ Sevimli maqollarim</h2>
+        <p>Siz saqlagan hikmatlar</p>
+        <div id="favoriteGrid" class="quote-grid"></div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="logo">HIKMAT<span>.</span></div>
+    <p>Donolik sari bir qadam.</p>
+    <small>© 2026 HIKMAT. Barcha huquqlar himoyalangan.</small>
+</footer>
+
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const cards = [...document.querySelectorAll(".quote-card")];
+    const categoryButtons = document.querySelectorAll(".category");
+    const resultCount = document.getElementById("resultCount");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const favoriteGrid = document.getElementById("favoriteGrid");
+
+    let selectedCategory = "Barchasi";
+
+    let favorites = JSON.parse(
+        localStorage.getItem("hikmatFavorites") || "[]"
+    );
+
+    // SEVIMLILAR
+    function updateFavorites() {
+        localStorage.setItem(
+            "hikmatFavorites",
+            JSON.stringify(favorites)
+        );
+
+        favoriteGrid.innerHTML = "";
+
+        cards.forEach(card => {
+            const button = card.querySelector(".favorite-btn");
+            const id = button.dataset.id;
+
+            button.classList.toggle("saved", favorites.includes(id));
+            button.textContent = favorites.includes(id) ? "♥" : "♡";
+
+            if (favorites.includes(id)) {
+                const clone = card.cloneNode(true);
+                clone.querySelector(".favorite-btn").remove();
+                favoriteGrid.appendChild(clone);
+            }
+        });
+    }
+
+    // QIDIRUV VA FILTRLASH
+    function filterCards() {
+        const search = searchInput.value.toLowerCase().trim();
+        let count = 0;
+
+        cards.forEach(card => {
+            const text = card.dataset.text;
+            const category = card.dataset.category;
+
+            const categoryMatch =
+                selectedCategory === "Barchasi" ||
+                category === selectedCategory.toLowerCase();
+
+            const searchMatch =
+                text.includes(search) ||
+                category.includes(search);
+
+            const visible = categoryMatch && searchMatch;
+            card.hidden = !visible;
+
+            if (visible) count++;
+        });
+
+        resultCount.textContent = count + " ta maqol";
+        emptyMessage.hidden = count !== 0;
+    }
+
+    searchInput.addEventListener("input", filterCards);
+
+    categoryButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            categoryButtons.forEach(b => b.classList.remove("active"));
+
+            button.classList.add("active");
+            selectedCategory = button.dataset.category;
+
+            filterCards();
+        });
+    });
+
+    // SEVIMLIGA QO‘SHISH
+    document.querySelectorAll(".favorite-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.id;
+
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(item => item !== id);
+            } else {
+                favorites.push(id);
+            }
+
+            updateFavorites();
+        });
+    });
+
+    // MAQOLNI NUSXALASH
+    document.querySelectorAll(".copy-btn").forEach(button => {
+        button.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.text);
+                button.textContent = "Nusxalandi ✓";
+
+                setTimeout(() => {
+                    button.textContent = "Nusxalash";
+                }, 1500);
+            } catch (error) {
+                button.textContent = "Nusxalash amalga oshmadi";
+            }
+        });
+    });
+
+    // HIKMAT AI
+    async function askAI() {
+        const question = document.getElementById("aiQuestion").value.trim();
+        const answer = document.getElementById("aiAnswer");
+        const button = document.getElementById("aiButton");
+
+        if (!question) {
+            answer.hidden = false;
+            answer.textContent = "Iltimos, avval savolingizni yozing.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Javob tayyorlanmoqda...";
+        answer.hidden = false;
+        answer.textContent = "HIKMAT AI savolingiz ustida ishlamoqda...";
+
+        try {
+            const response = await fetch("/ai", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    savol: question
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.javob || "Xatolik yuz berdi.");
+            }
+
+            answer.textContent = data.javob;
+
+        } catch (error) {
+            answer.textContent =
+                error.message || "AI bilan bog‘lanib bo‘lmadi.";
+        }
+
+        button.disabled = false;
+        button.textContent = "AI dan so‘rash →";
+    }
+
+    updateFavorites();
+</script>
+
+</body>
+</html>
