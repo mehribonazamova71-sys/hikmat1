@@ -1,526 +1,322 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-:root {
-    --green: #245b43;
-    --dark: #173d2d;
-    --light: #edf4ed;
-    --cream: #f8faf6;
-    --text: #294335;
-    --muted: #829287;
-}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIKMAT — Donolik olami</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+<header class="header">
+    <div class="logo">HIKMAT<span>.</span></div>
+    <nav>
+        <a href="#bosh">Bosh sahifa</a>
+        <a href="#maqollar">Maqollar</a>
+        <a href="#hikmat-ai">HIKMAT AI</a>
+        <a href="#sevimlilar">Sevimlilar</a>
+    </nav>
+</header>
 
-html {
-    scroll-behavior: smooth;
-}
+<section class="hero" id="bosh">
+    <div class="hero-content">
+        <span class="small-title">DONOLIK VA HIKMAT MANBAI</span>
+        <h1>Har bir maqolda<br><span>bir olam hikmat bor.</span></h1>
+        <p>O‘zbek xalq maqollari va aforizmlari orqali hayot donishmandligini kashf eting.</p>
+        <a href="#maqollar" class="main-button">Maqollarni ko‘rish →</a>
+    </div>
+    <div class="hero-symbol">❝</div>
+</section>
 
-body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--text);
-}
+<main>
 
-.header {
-    min-height: 82px;
-    padding: 0 8%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: white;
-    border-bottom: 1px solid #e7eee7;
-}
+    <!-- QIDIRUV VA MAVZULAR -->
+    <section class="search-section" id="maqollar">
+        <h2>Hikmatlar olamiga xush kelibsiz</h2>
+        <p>O‘zingiz izlayotgan maqolni toping</p>
 
-.logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 30px;
-    font-weight: 700;
-    color: var(--green);
-    letter-spacing: 2px;
-}
+        <input type="text" id="searchInput"
+               placeholder="Maqol yoki kalit so‘z qidiring...">
 
-.logo span {
-    color: #b5c99a;
-}
+        <div class="categories">
+            <button class="category active" data-category="Barchasi">Barchasi</button>
+            <button class="category" data-category="Ilm">Ilm</button>
+            <button class="category" data-category="Mehnat">Mehnat</button>
+            <button class="category" data-category="Do‘stlik">Do‘stlik</button>
+            <button class="category" data-category="Odob">Odob</button>
+            <button class="category" data-category="Vaqt">Vaqt</button>
+            <button class="category" data-category="Yaxshilik">Yaxshilik</button>
+            <button class="category" data-category="Aql">Aql</button>
+        </div>
+    </section>
 
-nav {
-    display: flex;
-    gap: 25px;
-}
+    <!-- BUGUNGI HIKMAT -->
+    <section class="daily">
+        <div>
+            <span class="small-title">BUGUNGI HIKMAT</span>
+            {% if maqol %}
+                <h2 id="dailyQuote">{{ maqol.matn }}</h2>
+                <p>{{ maqol.mavzu }}</p>
+            {% else %}
+                <h2>Hozircha maqol mavjud emas.</h2>
+            {% endif %}
+        </div>
+        <a href="/" class="main-button">Yangi maqol ↻</a>
+    </section>
 
-nav a {
-    color: var(--text);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.3s;
-}
+    <!-- BARCHA MAQOLLAR -->
+    <section class="all-section">
+        <div class="section-heading">
+            <div>
+                <h2>Barcha maqollar</h2>
+                <p>Donolik xazinasidan tanlangan hikmatlar</p>
+            </div>
+            <span id="resultCount">{{ maqollar|length }} ta maqol</span>
+        </div>
 
-nav a:hover {
-    color: #6c9a71;
-}
+        <div class="quote-grid" id="quoteGrid">
+            {% for item in maqollar %}
+            <article class="quote-card"
+                     data-text="{{ item.matn|lower }}"
+                     data-category="{{ item.mavzu|lower }}">
 
-.hero {
-    min-height: 410px;
-    padding: 75px 10%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(120deg, #e8f1e7, #f7f8ef);
-    overflow: hidden;
-}
+                <div class="card-top">
+                    <span class="quote-icon">❝</span>
+                    <button class="favorite-btn"
+                            data-id="{{ item.id }}"
+                            aria-label="Sevimlilarga qo‘shish">♡</button>
+                </div>
 
-.hero-content {
-    max-width: 650px;
-}
+                <p class="quote-text">{{ item.matn }}</p>
 
-.small-title {
-    color: #77977a;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 3px;
-}
+                {% if item.izoh %}<p class="izoh">{{ item.izoh }}</p>{% endif %}
 
-.hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(38px, 5vw, 58px);
-    line-height: 1.2;
-    color: var(--dark);
-    margin: 20px 0;
-}
+                <div class="card-bottom">
+                    <span class="tag">{{ item.mavzu }}</span>
+                    <div class="actions">
+                        <button class="ai-btn"
+                                data-text="{{ item.matn }}">AI</button>
+                        <a class="share-btn" target="_blank" rel="noopener"
+                           href="https://t.me/share/url?url=https://hikmat1.onrender.com&text={{ item.matn|urlencode }}">Ulashish</a>
+                        <button class="copy-btn"
+                                data-text="{{ item.matn }}">Nusxalash</button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
 
-.hero h1 span {
-    color: #789c73;
-}
+        <p id="emptyMessage" hidden>Mos maqol topilmadi.</p>
+    </section>
 
-.hero p {
-    max-width: 510px;
-    color: #718175;
-    line-height: 1.8;
-    margin-bottom: 28px;
-}
+    <!-- HIKMAT AI -->
+    <section class="ai-section" id="hikmat-ai">
+        <div class="ai-box">
+            <span class="small-title">SUN’IY INTELLEKT YORDAMCHISI</span>
+            <h2>HIKMAT AI ✨</h2>
+            <p>
+                Maqollarning ma’nosini tushuning, hayotiy misollar oling
+                va savollaringizga javob toping.
+            </p>
 
-.hero-symbol {
-    font-family: Georgia, serif;
-    font-size: 230px;
-    color: rgba(67, 111, 75, 0.12);
-}
+            <textarea
+                id="aiQuestion"
+                placeholder="Masalan: «Bilim — kuch» maqolining ma’nosi nima?"
+                rows="4"></textarea>
 
-.main-button {
-    display: inline-block;
-    background: var(--green);
-    color: white;
-    text-decoration: none;
-    padding: 14px 25px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.3s;
-}
+            <button id="aiButton" class="main-button" onclick="askAI()">
+                AI dan so‘rash →
+            </button>
 
-.main-button:hover {
-    background: var(--dark);
-    transform: translateY(-2px);
-}
+            <div id="aiAnswer" class="ai-answer" hidden></div>
+        </div>
+    </section>
 
-.main-button:disabled {
-    opacity: 0.65;
-    cursor: wait;
-    transform: none;
-}
+    <!-- SEVIMLILAR -->
+    <section class="favorites-section" id="sevimlilar">
+        <h2>♡ Sevimli maqollarim</h2>
+        <p>Siz saqlagan hikmatlar</p>
+        <div id="favoriteGrid" class="quote-grid"></div>
+    </section>
 
-main {
-    max-width: 1150px;
-    margin: auto;
-    padding: 55px 25px;
-}
+</main>
 
-.search-section {
-    text-align: center;
-    margin-bottom: 45px;
-}
+<footer>
+    <div class="logo">HIKMAT<span>.</span></div>
+    <p>Donolik sari bir qadam.</p>
+    <small>© 2026 HIKMAT. Barcha huquqlar himoyalangan.</small>
+</footer>
 
-.search-section h2,
-.section-heading h2,
-.favorites-section h2,
-.ai-box h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 30px;
-    color: var(--dark);
-    margin-bottom: 10px;
-}
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const cards = [...document.querySelectorAll(".quote-card")];
+    const categoryButtons = document.querySelectorAll(".category");
+    const resultCount = document.getElementById("resultCount");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const favoriteGrid = document.getElementById("favoriteGrid");
 
-.search-section > p,
-.section-heading p,
-.favorites-section > p {
-    color: var(--muted);
-    font-size: 14px;
-}
+    let selectedCategory = "Barchasi";
 
-#searchInput {
-    display: block;
-    width: 100%;
-    max-width: 620px;
-    margin: 25px auto 20px;
-    padding: 17px 22px;
-    border: 1px solid #dce6dc;
-    border-radius: 12px;
-    background: white;
-    font-size: 15px;
-    outline: none;
-    transition: 0.3s;
-}
+    let favorites = JSON.parse(
+        localStorage.getItem("hikmatFavorites") || "[]"
+    );
 
-#searchInput:focus,
-#aiQuestion:focus {
-    border-color: #789c73;
-    box-shadow: 0 0 0 4px rgba(120, 156, 115, 0.12);
-}
+    // SEVIMLILAR
+    function updateFavorites() {
+        localStorage.setItem(
+            "hikmatFavorites",
+            JSON.stringify(favorites)
+        );
 
-.categories {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-}
+        favoriteGrid.innerHTML = "";
 
-.category {
-    border: 1px solid #dce7dc;
-    background: white;
-    color: #65786a;
-    border-radius: 30px;
-    padding: 10px 20px;
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.3s;
-}
+        cards.forEach(card => {
+            const button = card.querySelector(".favorite-btn");
+            const id = button.dataset.id;
 
-.category:hover,
-.category.active {
-    background: var(--green);
-    border-color: var(--green);
-    color: white;
-}
+            button.classList.toggle("saved", favorites.includes(id));
+            button.textContent = favorites.includes(id) ? "♥" : "♡";
 
-.daily {
-    background: linear-gradient(120deg, #245b43, #397653);
-    color: white;
-    border-radius: 18px;
-    padding: 35px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 55px;
-}
-
-.daily .small-title {
-    color: #c1d8bd;
-}
-
-.daily h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 27px;
-    margin: 16px 0;
-}
-
-.daily p {
-    color: #d1e3d1;
-    font-size: 13px;
-}
-
-.daily .main-button {
-    background: white;
-    color: var(--green);
-    white-space: nowrap;
-}
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
-#resultCount {
-    color: #829287;
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.quote-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.quote-card {
-    background: white;
-    padding: 24px;
-    border: 1px solid #e9eee8;
-    border-radius: 15px;
-    min-height: 190px;
-    display: flex;
-    flex-direction: column;
-    transition: 0.3s;
-}
-
-.quote-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(35, 75, 48, 0.08);
-    border-color: #c9dac8;
-}
-
-.card-top,
-.card-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.quote-icon {
-    color: #b2c9a9;
-    font-size: 30px;
-}
-
-.favorite-btn {
-    background: #f1f6ef;
-    color: #769375;
-    border: none;
-    border-radius: 50%;
-    width: 35px;
-    height: 35px;
-    cursor: pointer;
-    font-size: 20px;
-}
-
-.favorite-btn.saved {
-    color: #c45d64;
-    background: #fff0f0;
-}
-
-.quote-text {
-    font-family: 'Playfair Display', serif;
-    font-size: 19px;
-    line-height: 1.5;
-    color: var(--dark);
-    margin: 15px 0 22px;
-    flex: 1;
-}
-
-.tag {
-    background: #edf4ed;
-    color: #628265;
-    padding: 7px 12px;
-    border-radius: 20px;
-    font-size: 11px;
-}
-
-.copy-btn {
-    background: transparent;
-    border: none;
-    color: #78977b;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.copy-btn:hover {
-    color: var(--dark);
-}
-
-#emptyMessage {
-    text-align: center;
-    color: var(--muted);
-    padding: 35px;
-}
-
-/* HIKMAT AI */
-
-.ai-section {
-    margin-top: 65px;
-    padding: 45px 0;
-}
-
-.ai-box {
-    max-width: 800px;
-    margin: auto;
-    padding: 40px;
-    text-align: center;
-    background: linear-gradient(135deg, #e8f2e7, #f7f9f2);
-    border: 1px solid #dce9d9;
-    border-radius: 22px;
-    box-shadow: 0 12px 35px rgba(35, 75, 48, 0.06);
-}
-
-.ai-box h2 {
-    font-size: 36px;
-    margin-top: 15px;
-}
-
-.ai-box > p {
-    color: #718175;
-    line-height: 1.8;
-    margin: 12px auto 25px;
-    max-width: 570px;
-}
-
-#aiQuestion {
-    display: block;
-    width: 100%;
-    min-height: 115px;
-    padding: 17px;
-    border: 1px solid #dce6dc;
-    border-radius: 12px;
-    background: white;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    resize: vertical;
-    outline: none;
-    transition: 0.3s;
-    margin-bottom: 20px;
-}
-
-.ai-answer {
-    margin-top: 25px;
-    padding: 22px;
-    border-radius: 12px;
-    background: white;
-    border: 1px solid #dce9d9;
-    color: var(--text);
-    line-height: 1.8;
-    text-align: left;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.favorites-section {
-    margin-top: 65px;
-    padding-top: 35px;
-    border-top: 1px solid #e5ece4;
-}
-
-footer {
-    background: #173d2d;
-    color: white;
-    text-align: center;
-    padding: 40px 20px;
-}
-
-footer .logo {
-    color: white;
-    margin-bottom: 10px;
-}
-
-footer p {
-    color: #c5d7c6;
-    margin-bottom: 18px;
-}
-
-footer small {
-    color: #9fb8a3;
-}
-
-@media (max-width: 850px) {
-    .quote-grid {
-        grid-template-columns: repeat(2, 1fr);
+            if (favorites.includes(id)) {
+                const clone = card.cloneNode(true);
+                clone.querySelector(".favorite-btn").remove();
+                clone.style.display = "";
+                favoriteGrid.appendChild(clone);
+            }
+        });
     }
 
-    .hero-symbol {
-        font-size: 150px;
+    // QIDIRUV VA FILTRLASH
+    function filterCards() {
+        const search = searchInput.value.toLowerCase().trim();
+        let count = 0;
+
+        cards.forEach(card => {
+            const text = card.dataset.text;
+            const category = card.dataset.category;
+
+            const categoryMatch =
+                selectedCategory === "Barchasi" ||
+                category === selectedCategory.toLowerCase();
+
+            const searchMatch =
+                text.includes(search) ||
+                category.includes(search);
+
+            const visible = categoryMatch && searchMatch;
+            card.style.display = visible ? "" : "none";
+
+            if (visible) count++;
+        });
+
+        resultCount.textContent = count + " ta maqol";
+        emptyMessage.hidden = count !== 0;
     }
 
-    nav {
-        gap: 15px;
+    searchInput.addEventListener("input", filterCards);
+
+    categoryButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            categoryButtons.forEach(b => b.classList.remove("active"));
+
+            button.classList.add("active");
+            selectedCategory = button.dataset.category;
+
+            filterCards();
+        });
+    });
+
+    // SEVIMLIGA QO‘SHISH
+    document.querySelectorAll(".favorite-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.id;
+
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(item => item !== id);
+            } else {
+                favorites.push(id);
+            }
+
+            updateFavorites();
+        });
+    });
+
+    // MAQOLNI NUSXALASH
+    document.querySelectorAll(".copy-btn").forEach(button => {
+        button.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.text);
+                button.textContent = "Nusxalandi ✓";
+
+                setTimeout(() => {
+                    button.textContent = "Nusxalash";
+                }, 1500);
+            } catch (error) {
+                button.textContent = "Nusxalash amalga oshmadi";
+            }
+        });
+    });
+
+    // MAQOL UCHUN AI TUGMASI
+    document.addEventListener("click", event => {
+        const button = event.target.closest(".ai-btn");
+        if (!button) return;
+
+        document.getElementById("aiQuestion").value =
+            "«" + button.dataset.text + "» maqolining ma’nosini tushuntiring.";
+        document.getElementById("hikmat-ai")
+            .scrollIntoView({ behavior: "smooth" });
+        askAI();
+    });
+
+    // HIKMAT AI
+    async function askAI() {
+        const question = document.getElementById("aiQuestion").value.trim();
+        const answer = document.getElementById("aiAnswer");
+        const button = document.getElementById("aiButton");
+
+        if (!question) {
+            answer.hidden = false;
+            answer.textContent = "Iltimos, avval savolingizni yozing.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Javob tayyorlanmoqda...";
+        answer.hidden = false;
+        answer.textContent = "HIKMAT AI savolingiz ustida ishlamoqda...";
+
+        try {
+            const response = await fetch("/ai", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    savol: question
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.javob || "Xatolik yuz berdi.");
+            }
+
+            answer.textContent = data.javob;
+
+        } catch (error) {
+            answer.textContent =
+                error.message || "AI bilan bog‘lanib bo‘lmadi.";
+        }
+
+        button.disabled = false;
+        button.textContent = "AI dan so‘rash →";
     }
-}
 
-@media (max-width: 600px) {
-    .header {
-        padding: 20px;
-        flex-direction: column;
-        gap: 15px;
-    }
+    updateFavorites();
+</script>
 
-    nav {
-        gap: 13px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    nav a {
-        font-size: 12px;
-    }
-
-    .hero {
-        padding: 55px 25px;
-    }
-
-    .hero-symbol {
-        display: none;
-    }
-
-    .daily {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 28px;
-    }
-
-    .quote-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .ai-box {
-        padding: 25px 18px;
-    }
-
-    .ai-box h2 {
-        font-size: 29px;
-    }
-}
-
-/* YANGI: kartochka tugmalari va izoh */
-
-[hidden] {
-    display: none !important;
-}
-
-.actions {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.ai-btn,
-.share-btn {
-    background: transparent;
-    border: none;
-    color: #78977b;
-    cursor: pointer;
-    font-size: 12px;
-    font-family: inherit;
-    text-decoration: none;
-}
-
-.ai-btn:hover,
-.share-btn:hover {
-    color: var(--dark);
-}
-
-.izoh {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.5;
-    margin-bottom: 15px;
-}
+</body>
+</html>
